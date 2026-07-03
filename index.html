@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Vendredi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-title" content="Vendredi">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: #ffffff; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    color: #111111;
+    -webkit-font-smoothing: antialiased;
+  }
+  input { font-family: "Space Mono", monospace; }
+  input::placeholder { color: #cfcfcf; }
+  input[inputmode]::-webkit-outer-spin-button,
+  input[inputmode]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .noscroll::-webkit-scrollbar { display: none; }
+  .noscroll { scrollbar-width: none; }
+  button { font-family: inherit; }
+
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding: 0 20px calc(48px + env(safe-area-inset-bottom));
+    background: #fff;
+  }
+
+  .header { padding: calc(28px + env(safe-area-inset-top)) 0 20px; }
+  .eyebrow {
+    font-family: "Space Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #9a9a9a;
+  }
+  h1 {
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 600;
+    font-size: 27px;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    margin: 10px 0 0;
+  }
+  .subtitle {
+    font-family: "Space Mono", monospace;
+    font-size: 12px;
+    color: #9a9a9a;
+    margin-top: 10px;
+  }
+
+  .week-scroller {
+    margin: 0 -20px;
+    padding: 2px 20px 2px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+  }
+  .week-scroller-inner { display: inline-flex; gap: 8px; padding: 2px 0; }
+  .week-btn {
+    position: relative;
+    flex: none;
+    width: 46px;
+    height: 52px;
+    border-radius: 13px;
+    border: 1px solid #ececec;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    padding: 0;
+    overflow: hidden;
+  }
+  .week-btn-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 46px;
+    height: 52px;
+    border-radius: 13px;
+    background: #111;
+  }
+  .week-btn-num {
+    position: relative;
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+  }
+  .week-btn-deload {
+    position: relative;
+    font-family: "Space Mono", monospace;
+    font-size: 8px;
+    letter-spacing: 0.1em;
+  }
+
+  .week-summary {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 18px;
+    padding: 14px 16px;
+    border: 1px solid #eee;
+    border-radius: 14px;
+    background: #fafafa;
+  }
+  .week-summary-title { font-family: "Space Grotesk", sans-serif; font-weight: 600; font-size: 15px; }
+  .week-summary-sub { font-family: "Space Mono", monospace; font-size: 11px; color: #9a9a9a; margin-top: 3px; }
+  .week-summary-right { text-align: right; }
+  .week-summary-value { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 22px; letter-spacing: -0.01em; }
+  .week-summary-value span { font-size: 13px; font-weight: 500; color: #9a9a9a; }
+  .week-summary-label { font-family: "Space Mono", monospace; font-size: 10px; color: #b3b3b3; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.08em; }
+
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; margin: 36px 0 14px; }
+  .section-head h2 { font-family: "Space Grotesk", sans-serif; font-weight: 600; font-size: 15px; margin: 0; }
+  .section-head span { font-family: "Space Mono", monospace; font-size: 11px; color: #b3b3b3; }
+
+  .mob-list { border-top: 1px solid #eee; }
+  .mob-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 15px 2px;
+    border: none;
+    border-bottom: 1px solid #eee;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+  }
+  .mob-box {
+    flex: none;
+    width: 23px;
+    height: 23px;
+    border-radius: 7px;
+    border: 1.5px solid #d5d5d5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mob-box .check { color: #fff; font-size: 13px; line-height: 1; }
+  .mob-name { flex: 1; font-size: 15px; }
+  .mob-format { font-family: "Space Mono", monospace; font-size: 12px; color: #b3b3b3; }
+
+  .force-list { display: flex; flex-direction: column; gap: 14px; }
+  .force-card { border: 1px solid #eee; border-radius: 16px; padding: 16px 16px 8px; }
+  .force-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .force-name { font-family: "Space Grotesk", sans-serif; font-weight: 600; font-size: 16px; }
+  .force-format { font-family: "Space Mono", monospace; font-size: 12px; color: #111; white-space: nowrap; }
+  .force-sub { font-family: "Space Mono", monospace; font-size: 11px; color: #a5a5a5; margin-top: 5px; line-height: 1.4; }
+  .force-prev { font-family: "Space Mono", monospace; font-size: 10.5px; color: #c2c2c2; margin-top: 4px; }
+
+  .force-sets { display: flex; flex-direction: column; gap: 9px; margin-top: 14px; }
+  .force-set-row { display: flex; align-items: center; gap: 9px; }
+  .force-set-label { flex: none; width: 18px; font-family: "Space Mono", monospace; font-size: 12px; color: #c2c2c2; text-align: center; }
+  .force-input-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 46px;
+    padding: 0 12px;
+    border: 1px solid #ececec;
+    border-radius: 11px;
+    background: #fafafa;
+  }
+  .force-input-wrap input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 16px;
+    color: #111;
+    padding: 0;
+    min-width: 0;
+  }
+  .force-input-wrap .unit { font-family: "Space Mono", monospace; font-size: 11px; color: #b3b3b3; }
+
+  .chart-box { border: 1px solid #eee; border-radius: 16px; padding: 18px 14px 12px; }
+  .chart-bars { display: flex; align-items: flex-end; gap: 0; height: 120px; }
+  .chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 5px; }
+  .chart-value { font-family: "Space Mono", monospace; font-size: 9px; color: #111; height: 12px; }
+  .chart-bar { width: 9px; border-radius: 4px 4px 0 0; }
+  .chart-labels { display: flex; gap: 0; margin-top: 8px; border-top: 1px solid #eee; padding-top: 8px; }
+  .chart-label { flex: 1; text-align: center; font-family: "Space Mono", monospace; font-size: 9px; }
+
+  .reset-btn {
+    display: block;
+    margin: 26px auto 0;
+    padding: 9px 16px;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    background: #fff;
+    font-family: "Space Mono", monospace;
+    font-size: 11px;
+    color: #b3b3b3;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+  }
+
+  .footer-note {
+    margin-top: 22px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: #fafafa;
+    font-family: "Space Mono", monospace;
+    font-size: 11px;
+    color: #a5a5a5;
+    line-height: 1.6;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div id="app" class="app"></div>
+<script>
+(function () {
+  "use strict";
+
+  var KEY = "seance-vendredi-v1";
+
+  var mobList = [
+    { id: "m1", name: "Squats profonds tenus", format: "3 × 30–45s" },
+    { id: "m2", name: "Hip flexor dynamique", format: "2 × 8 / côté" },
+    { id: "m3", name: "Planche latérale", format: "3 × 30–45s" },
+    { id: "m4", name: "Dead bug", format: "3 × 10 / côté" },
+    { id: "m5", name: "Équilibre unipodal", format: "2 × 30s / jambe" },
+    { id: "m6", name: "Step-downs", format: "2 × 10 / jambe" }
+  ];
+
+  var forceList = [
+    { id: "zercher", name: "Zercher squat", format: "3–4 × 6–8", sets: 4, unitA: "kg", unitB: "reps", sub: "Repos 90–120s · le mouvement lourd", isZercher: true },
+    { id: "tirage", name: "Tirage horizontal", format: "3 × 8–10", sets: 3, unitA: "kg", unitB: "reps", sub: "Repos 75–90s · alterné sem. paire/impaire" },
+    { id: "tractions", name: "Tractions", format: "3 × 6–10", sets: 3, unitA: "kg", unitB: "reps", sub: "Repos 75–90s · lestées si besoin" },
+    { id: "farmer", name: "Farmer's carry", format: "3 × 30–40m", sets: 3, unitA: "kg", unitB: "m", sub: "Repos 60–90s · charge lourde, prise franche" },
+    { id: "deadhang", name: "Dead hang", format: "3 × 20–30s", sets: 3, unitA: null, unitB: "s", sub: "Repos 45–60s · grip + décompression rachis" }
+  ];
+
+  var targets = [47, 49, 51, 36, 55, 57, 59, 41, 59, 61, 63, 44];
+  var deload = { 4: true, 8: true, 12: true };
+
+  var state = { currentWeek: 1, weeks: {} };
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var d = JSON.parse(raw);
+        if (d && d.weeks) {
+          state.currentWeek = d.currentWeek || 1;
+          state.weeks = d.weeks;
+        }
+      }
+    } catch (e) {}
+  }
+
+  function persist() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function ensureWeek(w) {
+    if (!state.weeks[w]) state.weeks[w] = { mob: {}, force: {} };
+    if (!state.weeks[w].mob) state.weeks[w].mob = {};
+    if (!state.weeks[w].force) state.weeks[w].force = {};
+    return state.weeks[w];
+  }
+
+  function setWeek(w) {
+    state.currentWeek = w;
+    persist();
+    render();
+  }
+
+  function toggleMob(id) {
+    var wk = ensureWeek(state.currentWeek);
+    wk.mob[id] = !wk.mob[id];
+    persist();
+    render();
+  }
+
+  function setForce(exId, idx, field, val) {
+    var cfg = forceList.filter(function (f) { return f.id === exId; })[0];
+    var wk = ensureWeek(state.currentWeek);
+    var arr = wk.force[exId];
+    if (!arr) {
+      arr = [];
+      for (var i = 0; i < cfg.sets; i++) arr.push({ a: "", b: "" });
+    }
+    arr[idx] = Object.assign({}, arr[idx], (function () {
+      var o = {}; o[field] = val; return o;
+    })());
+    wk.force[exId] = arr;
+    persist();
+    render();
+  }
+
+  function resetWeek() {
+    var w = state.currentWeek;
+    if (!window.confirm("Effacer toutes les données de la semaine " + w + " ?")) return;
+    state.weeks[w] = { mob: {}, force: {} };
+    persist();
+    render();
+  }
+
+  function getForce(exId, week) {
+    var cfg = forceList.filter(function (f) { return f.id === exId; })[0];
+    var wk = state.weeks[week];
+    var saved = wk && wk.force ? wk.force[exId] : null;
+    var out = [];
+    for (var i = 0; i < cfg.sets; i++) {
+      out.push((saved && saved[i]) ? saved[i] : { a: "", b: "" });
+    }
+    return out;
+  }
+
+  function bestZercher(w) {
+    var wk = state.weeks[w];
+    var arr = wk && wk.force ? wk.force.zercher : null;
+    if (!arr) return 0;
+    var best = 0;
+    for (var i = 0; i < arr.length; i++) {
+      var v = parseFloat(arr[i].a);
+      if (!isNaN(v) && v > best) best = v;
+    }
+    return best;
+  }
+
+  function prevWeekSummary(cfg, week) {
+    if (week < 1) return null;
+    var sets = getForce(cfg.id, week);
+    var parts = [];
+    for (var i = 0; i < sets.length; i++) {
+      var s = sets[i];
+      if (!s.a && !s.b) continue;
+      if (cfg.unitA) {
+        parts.push((s.a || "–") + cfg.unitA + "×" + (s.b || "–"));
+      } else {
+        parts.push((s.b || "–") + cfg.unitB);
+      }
+    }
+    if (!parts.length) return null;
+    return "Sem. " + week + " · " + parts.join(", ");
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function render() {
+    var cw = state.currentWeek;
+    var wkData = state.weeks[cw] || { mob: {}, force: {} };
+
+    // Week selector
+    var weekBtns = targets.map(function (_, i) {
+      var n = i + 1;
+      var isCurrent = n === cw;
+      var isDeload = !!deload[n];
+      var numColor = isCurrent ? "#fff" : "#111";
+      var tagColor = isCurrent ? "#bdbdbd" : "#c2c2c2";
+      return (
+        '<button class="week-btn" data-week="' + n + '">' +
+          (isCurrent ? '<div class="week-btn-bg"></div>' : "") +
+          '<span class="week-btn-num" style="color:' + numColor + '">' + n + "</span>" +
+          (isDeload ? '<span class="week-btn-deload" style="color:' + tagColor + '">DELOAD</span>' : "") +
+        "</button>"
+      );
+    }).join("");
+
+    var phasePct = cw <= 4 ? "60–65%" : cw <= 8 ? "70–75%" : "75–80%";
+    var zTarget = targets[cw - 1];
+    var zTargetLabel = deload[cw] ? "Deload · mêmes reps" : "charge cible";
+
+    // Bloc 1 mobilité
+    var mobRows = mobList.map(function (m) {
+      var done = !!(wkData.mob && wkData.mob[m.id]);
+      var boxBorder = done ? "#111" : "#d5d5d5";
+      var boxBg = done ? "#111" : "#fff";
+      var nameColor = done ? "#bcbcbc" : "#111";
+      return (
+        '<button class="mob-row" data-mob="' + m.id + '">' +
+          '<span class="mob-box" style="border-color:' + boxBorder + ';background:' + boxBg + '">' +
+            (done ? '<span class="check">✓</span>' : "") +
+          "</span>" +
+          '<span class="mob-name" style="color:' + nameColor + '">' + esc(m.name) + "</span>" +
+          '<span class="mob-format">' + esc(m.format) + "</span>" +
+        "</button>"
+      );
+    }).join("");
+
+    // Bloc 2 force
+    var forceCards = forceList.map(function (f) {
+      var sets = getForce(f.id, cw);
+      var hasA = f.unitA !== null;
+      var setRows = sets.map(function (s, i) {
+        var aPlaceholder = f.isZercher ? String(zTarget) : "—";
+        var aField = hasA
+          ? (
+            '<label class="force-input-wrap">' +
+              '<input inputmode="decimal" data-force-id="' + f.id + '" data-idx="' + i + '" data-field="a" value="' + esc(s.a || "") + '" placeholder="' + esc(aPlaceholder) + '">' +
+              '<span class="unit">' + esc(f.unitA) + "</span>" +
+            "</label>"
+          )
+          : "";
+        return (
+          '<div class="force-set-row">' +
+            '<span class="force-set-label">' + (i + 1) + "</span>" +
+            aField +
+            '<label class="force-input-wrap">' +
+              '<input inputmode="numeric" data-force-id="' + f.id + '" data-idx="' + i + '" data-field="b" value="' + esc(s.b || "") + '" placeholder="—">' +
+              '<span class="unit">' + esc(f.unitB) + "</span>" +
+            "</label>" +
+          "</div>"
+        );
+      }).join("");
+
+      var prev = prevWeekSummary(f, cw - 1);
+
+      return (
+        '<div class="force-card">' +
+          '<div class="force-top">' +
+            '<div class="force-name">' + esc(f.name) + "</div>" +
+            '<div class="force-format">' + esc(f.format) + "</div>" +
+          "</div>" +
+          '<div class="force-sub">' + esc(f.sub) + "</div>" +
+          (prev ? '<div class="force-prev">' + esc(prev) + "</div>" : "") +
+          '<div class="force-sets">' + setRows + "</div>" +
+        "</div>"
+      );
+    }).join("");
+
+    // Progression chart
+    var bests = targets.map(function (_, i) { return bestZercher(i + 1); });
+    var maxScale = Math.max.apply(Math, [63].concat(bests));
+    var chartBars = bests.map(function (v, i) {
+      var n = i + 1;
+      var h = v > 0 ? Math.max(4, Math.round((v / maxScale) * 108)) : 0;
+      var color = n === cw ? "#111" : "#d8d8d8";
+      return (
+        '<div class="chart-col">' +
+          '<span class="chart-value">' + (v > 0 ? v : "") + "</span>" +
+          '<div class="chart-bar" style="height:' + h + "px;background:" + color + '"></div>' +
+        "</div>"
+      );
+    }).join("");
+    var chartLabels = bests.map(function (v, i) {
+      var n = i + 1;
+      var labelColor = n === cw ? "#111" : "#c2c2c2";
+      return '<span class="chart-label" style="color:' + labelColor + '">' + n + "</span>";
+    }).join("");
+
+    document.getElementById("app").innerHTML =
+      '<div class="header">' +
+        '<div class="eyebrow">Séance · Vendredi</div>' +
+        "<h1>Force fonctionnelle<br>+ prévention</h1>" +
+        '<div class="subtitle">45–60 min · programme 12 semaines</div>' +
+      "</div>" +
+
+      '<div class="week-scroller noscroll">' +
+        '<div class="week-scroller-inner">' + weekBtns + "</div>" +
+      "</div>" +
+
+      '<div class="week-summary">' +
+        "<div>" +
+          '<div class="week-summary-title">Semaine ' + cw + "</div>" +
+          '<div class="week-summary-sub">Zercher · ' + phasePct + " 1RM</div>" +
+        "</div>" +
+        '<div class="week-summary-right">' +
+          '<div class="week-summary-value">' + zTarget + "<span> kg</span></div>" +
+          '<div class="week-summary-label">' + esc(zTargetLabel) + "</div>" +
+        "</div>" +
+      "</div>" +
+
+      '<div class="section-head"><h2>Bloc 1 · Mobilité</h2><span>10–12 min</span></div>' +
+      '<div class="mob-list">' + mobRows + "</div>" +
+
+      '<div class="section-head"><h2>Bloc 2 · Force</h2><span>30–35 min</span></div>' +
+      '<div class="force-list">' + forceCards + "</div>" +
+
+      '<div class="section-head"><h2>Progression Zercher</h2><span>meilleure charge / sem.</span></div>' +
+      '<div class="chart-box">' +
+        '<div class="chart-bars">' + chartBars + "</div>" +
+        '<div class="chart-labels">' + chartLabels + "</div>" +
+      "</div>" +
+
+      '<button class="reset-btn" id="reset-btn">Réinitialiser la semaine ' + cw + "</button>" +
+
+      '<div class="footer-note">Ajouter à l’écran d’accueil : Safari → Partager → « Sur l’écran d’accueil ». Les résultats sont enregistrés sur l’appareil.</div>';
+  }
+
+  document.addEventListener("click", function (e) {
+    var weekBtn = e.target.closest("[data-week]");
+    if (weekBtn) { setWeek(parseInt(weekBtn.getAttribute("data-week"), 10)); return; }
+
+    var mobBtn = e.target.closest("[data-mob]");
+    if (mobBtn) { toggleMob(mobBtn.getAttribute("data-mob")); return; }
+
+    if (e.target.id === "reset-btn") { resetWeek(); return; }
+  });
+
+  document.addEventListener("change", function (e) {
+    var input = e.target;
+    if (input.matches && input.matches("input[data-force-id]")) {
+      setForce(
+        input.getAttribute("data-force-id"),
+        parseInt(input.getAttribute("data-idx"), 10),
+        input.getAttribute("data-field"),
+        input.value
+      );
+    }
+  });
+
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
